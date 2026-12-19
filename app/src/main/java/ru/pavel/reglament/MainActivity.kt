@@ -130,7 +130,7 @@ fun ReglamentApp() {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Мимимишка • Пробег", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text("Автомобиль • Пробег", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     Text("Текущий: ${data.currentMileage} км", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                                 }
                                 Button(onClick = { showMileageDialog = true }) { Text("Пробег") }
