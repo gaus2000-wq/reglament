@@ -231,7 +231,7 @@ if (showMileageDialog) {
             var kmText by remember { mutableStateOf("${data.currentMileage}") }
             AlertDialog(
                 onDismissRequest = { showMileageDialog = false },
-                title = { Text("Текущий пробег Мимимишки") },
+                title = { Text("Текущий пробег авто") },
                 text = {
                     OutlinedTextField(
                         value = kmText,
