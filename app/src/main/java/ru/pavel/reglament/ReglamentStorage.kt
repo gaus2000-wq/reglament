@@ -102,21 +102,12 @@ object ReglamentStorage {
     }
 
     fun createInitialData(): ReglamentData {
-        val vItems = listOf(
-            VehicleItem(1L, "Замена масла ДВС (Мимимишка)", 250000, 7500)
-        )
-        val tasks = listOf(
-            ReglamentTask(101L, "Почистить дымоход", ReglamentDate.nextCycleDate(1, PeriodUnit.YEARS), 1, PeriodUnit.YEARS, "Проверка тяги и сажи"),
-            ReglamentTask(102L, "Почистить бойлер", ReglamentDate.nextCycleDate(1, PeriodUnit.YEARS), 1, PeriodUnit.YEARS, "Накипь и анод"),
-            ReglamentTask(103L, "Заменить масло в генераторе", ReglamentDate.nextCycleDate(3, PeriodUnit.MONTHS), 3, PeriodUnit.MONTHS, "Проверка уровня и замена"),
-            ReglamentTask(104L, "Проверить давление в насосной станции", ReglamentDate.nextCycleDate(3, PeriodUnit.MONTHS), 3, PeriodUnit.MONTHS, "Груша гидроаккумулятора")
-        )
         return ReglamentData(
             darkTheme = false,
             notifyHour = 10,
-            currentMileage = 246500,
-            vehicleItems = vItems,
-            tasks = tasks
+            currentMileage = 0,
+            vehicleItems = emptyList(),
+            tasks = emptyList()
         )
     }
 }
