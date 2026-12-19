@@ -262,7 +262,7 @@ if (showMileageDialog) {
                 title = { Text("Контроль по пробегу") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Что менять (Масло АКПП, ГРМ...)") }, singleLine = true)
+                        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Что менять (Масло, ГРМ...)") }, singleLine = true)
                         OutlinedTextField(value = targetText, onValueChange = { targetText = it }, label = { Text("Пробег следующей замены (км)") }, singleLine = true)
                         OutlinedTextField(value = stepText, onValueChange = { stepText = it }, label = { Text("Интервал повтора (км)") }, singleLine = true)
                     }
