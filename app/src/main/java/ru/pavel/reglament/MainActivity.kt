@@ -225,7 +225,18 @@ fun ReglamentApp() {
                         }
                     }
                 }
-            }
+				item {
+                Text(
+                    text = "Разработчик: просто Паша",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+              }
+           }
         }
 if (showMileageDialog) {
             var kmText by remember { mutableStateOf("${data.currentMileage}") }
@@ -282,7 +293,7 @@ if (showMileageDialog) {
             )
         }
 
-        snoozeTarget?.let { target ->
+         snoozeTarget?.let { target ->
             var customDate by remember { mutableStateOf(ReglamentDate.addDays(ReglamentDate.today(), 1)) }
             AlertDialog(
                 onDismissRequest = { snoozeTarget = null },
