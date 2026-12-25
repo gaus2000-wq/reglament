@@ -24,8 +24,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +45,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ReglamentApp() {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var data by remember { mutableStateOf(ReglamentStorage.load(context)) }
     var showAddTask by remember { mutableStateOf(false) }
     var showAddVehicleItem by remember { mutableStateOf(false) }
@@ -49,6 +53,18 @@ fun ReglamentApp() {
     var showBackupDialog by remember { mutableStateOf(false) }
     var snoozeTarget by remember { mutableStateOf<ReglamentTask?>(null) }
     var pendingVoice by remember { mutableStateOf<((String) -> Unit)?>(null) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                data = ReglamentStorage.load(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
