@@ -14,9 +14,11 @@ import java.util.Calendar
 class ReglamentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val data = ReglamentStorage.load(context)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         when (intent.action) {
             ACTION_DONE -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
+                nm.cancel(taskId.toInt())
                 val updated = data.tasks.mapNotNull { t ->
                     if (t.id == taskId) {
                         if (t.periodUnit == PeriodUnit.ONCE) null
@@ -29,6 +31,7 @@ class ReglamentReceiver : BroadcastReceiver() {
             }
             ACTION_SNOOZE -> {
                 val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
+                nm.cancel(taskId.toInt())
                 val updated = data.tasks.map { t ->
                     if (t.id == taskId) t.copy(nextDate = ReglamentDate.addDays(ReglamentDate.today(), 1)) else t
                 }
@@ -57,11 +60,17 @@ object ReglamentNotifier {
         ensureChannel(context)
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Показываем несмахиваемые уведомления для всех просроченных и сегодняшних задач
         val dueTasks = data.tasks.filter { ReglamentDate.daysFromToday(it.nextDate) <= 0L }
         val activeIds = dueTasks.map { it.id.toInt() }.toSet()
 
-        // Закрываем уведомления тех задач, которые уже выполнены или перенесены
+        // Закрываем все старые уведомления задач (включая удалённые и разовые)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            nm.activeNotifications.forEach { sbn ->
+                if (sbn.id != 9999 && sbn.id !in activeIds) {
+                    nm.cancel(sbn.id)
+                }
+            }
+        }
         data.tasks.filter { it.id.toInt() !in activeIds }.forEach {
             nm.cancel(it.id.toInt())
         }
@@ -101,7 +110,7 @@ object ReglamentNotifier {
                 .setContentText(statusText)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setOngoing(true) // Висит в шторке, пока не нажмёшь кнопку
+                .setOngoing(true)
                 .setAutoCancel(false)
                 .setContentIntent(openAppIntent)
                 .addAction(0, "Сделано", doneIntent)
@@ -111,13 +120,12 @@ object ReglamentNotifier {
             nm.notify(task.id.toInt(), notif)
         }
 
-        // Проверяем пробег Мимимишки (предупреждение за 500 км до цели)
         val dueVehicle = data.vehicleItems.filter { (it.targetKm - data.currentMileage) <= 500 }
         if (dueVehicle.isNotEmpty()) {
             val v = dueVehicle.first()
             val left = v.targetKm - data.currentMileage
             val text = if (left <= 0) "Пора менять! Пробег ${data.currentMileage} из ${v.targetKm} км"
-            else "Осталось $left км (цель ${v.targetKm} км)"
+            else "Осталось $left км (цель ${v.targetKm})"
 
             val openIntent = PendingIntent.getActivity(
                 context, 9999, Intent(context, MainActivity::class.java),
